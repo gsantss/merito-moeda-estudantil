@@ -7,7 +7,7 @@
 - **Funcionalidades escolhidas:**
   - **2.3 Controle do ciclo de vida dos resgates**, com o padrão **State**;
   - **2.6 Histórico e reversão de operações**, com o padrão **Command**.
-- **Problemas, responsabilidades, padrões GoF e GRASP e integração com a arquitetura:** [`docs/LAB05S01_PADROES_DE_PROJETO.md`](docs/LAB05S01_PADROES_DE_PROJETO.md).
+- **Problemas, responsabilidades, padrões GoF e GRASP e integração com a arquitetura:** [`docs/LAB05S01_PADROES_DE_PROJETO.md`](docs/LAB05S01_PADROES_DE_PROJETO.md) (versão em PDF: [`docs/LAB05S01_Padroes_de_Projeto.pdf`](docs/LAB05S01_Padroes_de_Projeto.pdf)).
 - **Diagramas de Estados** (`Resgate` e `Operacao`), **Diagramas de Visão Geral** e diagramas de classes de projeto: [`docs/diagramas/lab05/`](docs/diagramas/lab05/).
 
 As seções abaixo descrevem a aplicação publicada na Release 2 (LAB04), base desta release.

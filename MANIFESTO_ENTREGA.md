@@ -18,6 +18,7 @@
 | Caminho | Conteúdo |
 |---|---|
 | `docs/LAB05S01_PADROES_DE_PROJETO.md` | Documento da sprint: escolha das funcionalidades, problemas, responsabilidades, padrões, integração e plano de implementação |
+| `docs/LAB05S01_Padroes_de_Projeto.pdf` | O mesmo documento em PDF, com os diagramas |
 | `docs/diagramas/lab05/estados_resgate.puml` e `.png` | Diagrama de Estados do resgate (2.3) |
 | `docs/diagramas/lab05/visao_geral_resgate.puml` e `.png` | Diagrama de Visão Geral do resgate (2.3) |
 | `docs/diagramas/lab05/estados_operacao.puml` e `.png` | Diagrama de Estados da operação de moedas (2.6) |
