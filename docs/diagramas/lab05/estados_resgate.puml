@@ -1,0 +1,53 @@
+@startuml estados_resgate
+' Diagrama de Estados (UML) — ciclo de vida do objeto Resgate · LAB05S01 · Funcionalidade 2.3
+' Notação das transições: evento [condição de guarda] / ação.
+' Os nomes dos estados são os valores da coluna resgates.situacao propostos no LAB05S01.
+!include _estilo.iuml
+hide empty description
+
+title Diagrama de Estados — Resgate de vantagem (funcionalidade 2.3) · LAB05S01
+
+[*] --> Solicitado : solicitar(aluno, vantagem)\n[vantagem ativa e saldo do aluno >= custo]\n/ debitar custo da carteira;\nregistrar transação de resgate
+
+state "Solicitado" as Solicitado : entry / registrar resgate com custo_aplicado\nmoedas já reservadas (debitadas)
+
+state "Aguardando utilização" as Aguardando : entry / gerar código do cupom;\ncalcular expira_em = emitido_em + prazo de validade;\nenfileirar e-mails ao aluno e à empresa
+state "Confirmado" as Confirmado : entry / registrar utilizado_em;\nnotificar aluno da confirmação
+state "Cancelado" as Cancelado : entry / estornar o custo ao aluno\n(operação compensatória, funcionalidade 2.6);\nnotificar aluno e empresa
+state "Expirado" as Expirado : entry / notificar aluno;\ncupom deixa de ser aceito
+
+Solicitado --> Aguardando : emitirCupom()\n[código único gerado]
+Solicitado --> Cancelado : falhaNaEmissao()\n[vantagem desativada ou erro ao gerar o cupom]
+
+Aguardando --> Confirmado : confirmarUtilizacao(empresa, código)\n[empresa dona da vantagem e agora <= expira_em]
+Aguardando --> Cancelado : cancelar(aluno)\n[aluno dono do resgate]
+Aguardando --> Cancelado : cancelar(empresa)\n[vantagem retirada pela empresa]
+Aguardando --> Expirado : verificarPrazo() (tarefa periódica)\n[agora > expira_em]
+
+Aguardando --> Aguardando : conferirCupom(empresa, código)\n/ apenas consulta, sem mudar o estado
+
+Confirmado --> [*]
+Cancelado --> [*]
+Expirado --> [*]
+
+note right of Confirmado
+  Estados finais: nenhuma transição sai de
+  Confirmado, Cancelado ou Expirado.
+  Ex.: confirmarUtilizacao() em um resgate
+  Confirmado ou Expirado é recusada
+  (HTTP 409), sem alterar o estado.
+end note
+
+note left of Solicitado
+  Solicitado é transitório: no fluxo normal,
+  emitirCupom() ocorre na mesma transação
+  de banco da solicitação (SD09).
+end note
+
+legend right
+  Implementação proposta: padrão <b>State</b> (GoF).
+  Cada estado é uma classe com as operações
+  emitir_cupom, confirmar, cancelar e expirar.
+  Transições não previstas lançam TransicaoInvalida.
+endlegend
+@enduml

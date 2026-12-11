@@ -1,0 +1,86 @@
+@startuml classes_command_operacoes
+' Diagrama de Classes de projeto — padrão Command aplicado às operações de moedas · LAB05S01 · Funcionalidade 2.6
+' Classes marcadas «existente» já estão no código; as demais são propostas para a próxima sprint.
+!include _estilo.iuml
+hide empty members
+
+title Projeto — Command no histórico e reversão de operações (funcionalidade 2.6) · LAB05S01
+
+package "Clientes (quem solicita)" {
+  class "routers/financeiro.py" as RotasFin <<existente>>
+  class "routers/operacoes.py" as RotasOp <<novo>> {
+    GET /api/operacoes
+    POST /api/operacoes/{id}/cancelar
+    POST /api/operacoes/{id}/estornar
+  }
+  class "tarefas.py" as Tarefas <<existente>>
+}
+
+package "app/services/operacoes.py (novo)" {
+  class ExecutorOperacoes <<Invoker>> {
+    + registrar(db, comando, solicitante) : RegistroOperacao
+    + executar(db, registro) : RegistroOperacao
+    + cancelar(db, registro_id, solicitante, motivo)
+    + estornar(db, registro_id, administrador, motivo) : RegistroOperacao
+    + historico(db, filtro) : list
+  }
+
+  interface Operacao <<Command>> {
+    + tipo : str
+    + executar(db) : TransacaoMoedas
+    + pode_estornar(db) : bool
+    + criar_estorno(motivo) : Operacao
+    + parametros() : dict
+  }
+
+  class OperacaoDistribuicao {
+    professor_id, aluno_id
+    quantidade, motivo
+  }
+  class OperacaoResgate {
+    aluno_id, vantagem_id
+  }
+  class OperacaoCreditoSemestral {
+    professor_id, semestre
+  }
+  class OperacaoEstorno {
+    operacao_original_id
+    origem, destino, quantidade
+    + pode_estornar() = false
+  }
+}
+
+package "app/models.py" {
+  class RegistroOperacao <<nova tabela operacoes>> {
+    id, tipo, situacao
+    solicitante_id, parametros (JSON)
+    transacao_id, operacao_original_id
+    criada_em, executada_em
+    motivo_cancelamento, motivo_falha
+  }
+  class TransacaoMoedas <<existente>> {
+    tipo += 'estorno'
+    transacao_estornada_id <<nova coluna>>
+  }
+  class Carteira <<existente>>
+}
+
+class "financeiro._debitar / _creditar" as Receptor <<Receiver, existente>>
+
+RotasFin --> ExecutorOperacoes : entrega o comando
+RotasOp --> ExecutorOperacoes : consulta, cancela, estorna
+Tarefas --> ExecutorOperacoes : crédito semestral
+ExecutorOperacoes o--> Operacao : executa
+ExecutorOperacoes --> RegistroOperacao : grava o histórico
+Operacao <|.. OperacaoDistribuicao
+Operacao <|.. OperacaoResgate
+Operacao <|.. OperacaoCreditoSemestral
+Operacao <|.. OperacaoEstorno
+OperacaoDistribuicao ..> OperacaoEstorno : cria (criar_estorno)
+OperacaoResgate ..> OperacaoEstorno : cria
+OperacaoCreditoSemestral ..> OperacaoEstorno : cria
+Operacao ..> Receptor : usa
+Receptor --> Carteira
+Operacao ..> TransacaoMoedas : registra
+RegistroOperacao "0..1" --> "0..1" RegistroOperacao : operacao_original
+@enduml

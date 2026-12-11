@@ -1,0 +1,104 @@
+@startuml visao_geral_resgate
+' Diagrama de Visão Geral (UML, atividades com raias) — funcionalidade 2.3: ciclo de vida do resgate · LAB05S01
+' Raias = participantes responsáveis. Nós "ref" apontam para diagramas de sequência existentes
+' (docs/diagramas/sequencia/). Os estados entre colchetes são os do diagrama estados_resgate.puml.
+!include _estilo.iuml
+
+title Visão Geral — Ciclo de vida do resgate (funcionalidade 2.3) · LAB05S01
+
+|Aluno|
+start
+:Escolhe uma vantagem no catálogo
+(<b>ref</b> SD08 — Consultar vantagens);
+:Confirma o resgate;
+
+|API (routers/financeiro.py)|
+:POST /api/resgates
+exigir_csrf · usuario_atual · exigir_perfil('aluno');
+
+|Serviço de resgates (State)|
+if (Vantagem ativa?) then (não)
+  :Recusa com 404
+  (nenhum resgate criado);
+  |Aluno|
+  :Vê "Vantagem indisponível";
+  stop
+else (sim)
+endif
+|Serviço de resgates (State)|
+if (Saldo do aluno >= custo?) then (não)
+  :Recusa com 409 e rollback;
+  |Aluno|
+  :Vê "Saldo insuficiente";
+  stop
+else (sim)
+endif
+|Serviço de resgates (State)|
+:Debita o custo e registra a operação de resgate
+(funcionalidade 2.6) → <b>[Solicitado]</b>;
+:estado.emitir_cupom(): gera código único e expira_em;
+if (Cupom emitido?) then (não)
+  :estado.cancelar(): estorna o custo
+  → <b>[Cancelado]</b>;
+  |Aluno|
+  :Recebe aviso de falha e moedas devolvidas;
+  stop
+else (sim)
+endif
+|Serviço de resgates (State)|
+:Enfileira e-mails ao aluno e à empresa
+→ <b>[Aguardando utilização]</b>
+(<b>ref</b> SD09 — Resgatar vantagem);
+
+|Tarefas do servidor (tarefas.py)|
+:Envia a fila de e-mails
+(<b>ref</b> SD10 — Enviar notificações por e-mail);
+
+|Aluno|
+:Recebe o cupom por e-mail;
+
+split
+  |Empresa parceira|
+  :Aluno apresenta o código;
+  :Confere o cupom (GET /api/cupons/conferir/{código});
+  :Confirma a utilização (POST /api/cupons/utilizar);
+  |Serviço de resgates (State)|
+  :estado.confirmar(empresa);
+  if (Empresa dona da vantagem e dentro do prazo?) then (sim)
+    :Registra utilizado_em
+    → <b>[Confirmado]</b>;
+  else (não)
+    :Recusa com 403/409
+    (estado não muda);
+  endif
+split again
+  |Aluno|
+  :Desiste antes de usar
+  (POST /api/resgates/{id}/cancelar);
+  |Serviço de resgates (State)|
+  :estado.cancelar(aluno): estorno compensatório
+  (funcionalidade 2.6) → <b>[Cancelado]</b>;
+split again
+  |Tarefas do servidor (tarefas.py)|
+  :Verificação periódica de prazos;
+  |Serviço de resgates (State)|
+  if (agora > expira_em e ainda Aguardando?) then (sim)
+    :estado.expirar()
+    → <b>[Expirado]</b>;
+  else (não)
+    :Nada a fazer;
+  endif
+end split
+
+|Tarefas do servidor (tarefas.py)|
+:Envia as notificações geradas pela transição;
+stop
+
+legend right
+  Raias = responsabilidades. O serviço de resgates delega cada evento
+  ao objeto-estado atual (padrão State); as condições de cada transição
+  ficam na classe do estado, não em if/elif no serviço.
+  Os três ramos do split são alternativos: o primeiro evento que ocorrer
+  leva o resgate a um estado final, e os demais passam a ser recusados.
+endlegend
+@enduml

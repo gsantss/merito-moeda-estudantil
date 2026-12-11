@@ -1,0 +1,34 @@
+' Estilo comum dos diagramas do LAB05 (mesma paleta do Mérito+ usada desde o LAB03).
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #12344D
+skinparam ArrowFontColor #12344D
+skinparam state {
+  BackgroundColor #F6FAFB
+  BorderColor #4C7A83
+  FontColor #12344D
+  StartColor #12344D
+  EndColor #12344D
+}
+skinparam activity {
+  BackgroundColor #F6FAFB
+  BorderColor #4C7A83
+  FontColor #12344D
+  DiamondBackgroundColor #FFF8E8
+  DiamondBorderColor #4C7A83
+}
+skinparam swimlane {
+  BorderColor #4C7A83
+  TitleFontColor #12344D
+}
+skinparam class {
+  BackgroundColor #F6FAFB
+  BorderColor #4C7A83
+  FontColor #12344D
+  ArrowColor #12344D
+}
+skinparam note {
+  BackgroundColor #FFF8DC
+  BorderColor #B8A65A
+}
