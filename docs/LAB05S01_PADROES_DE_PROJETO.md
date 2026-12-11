@@ -133,9 +133,17 @@ class AguardandoUtilizacao(EstadoResgate):
 
 ### 2.6 Diagramas
 
-- **Estados:** [`diagramas/lab05/estados_resgate.puml`](diagramas/lab05/estados_resgate.puml). Mostra os cinco estados, os eventos, as condições de guarda (`[empresa dona e agora <= expira_em]`, `[agora > expira_em]`) e as ações de entrada de cada estado.
-- **Visão geral:** [`diagramas/lab05/visao_geral_resgate.puml`](diagramas/lab05/visao_geral_resgate.puml). Usa raias para Aluno, API, Serviço de resgates, Tarefas do servidor e Empresa parceira. Mostra as decisões (vantagem ativa, saldo, emissão do cupom, prazo), os fluxos alternativos (404, 409, falha na emissão) e os três desfechos concorrentes (confirmar, cancelar, expirar), com `ref` para SD08, SD09 e SD10.
-- **Classes de projeto:** [`diagramas/lab05/classes_state_resgate.puml`](diagramas/lab05/classes_state_resgate.puml). Mostra onde o State entra nas camadas existentes.
+**Diagrama de Estados do resgate** (fonte: [`estados_resgate.puml`](diagramas/lab05/estados_resgate.puml)). Mostra os cinco estados, os eventos, as condições de guarda (`[empresa dona e agora <= expira_em]`, `[agora > expira_em]`) e as ações de entrada de cada estado.
+
+![Diagrama de Estados do resgate](diagramas/lab05/estados_resgate.png)
+
+**Diagrama de Visão Geral do resgate** (fonte: [`visao_geral_resgate.puml`](diagramas/lab05/visao_geral_resgate.puml)). Usa raias para Aluno, API, Serviço de resgates, Tarefas do servidor e Empresa parceira. Mostra as decisões (vantagem ativa, saldo, emissão do cupom, prazo), os fluxos alternativos (404, 409, falha na emissão) e os três desfechos possíveis (confirmar, cancelar, expirar), com `ref` para SD08, SD09 e SD10.
+
+![Diagrama de Visão Geral do resgate](diagramas/lab05/visao_geral_resgate.png)
+
+**Diagrama de Classes de projeto** (fonte: [`classes_state_resgate.puml`](diagramas/lab05/classes_state_resgate.puml)). Mostra onde o State entra nas camadas existentes.
+
+![Diagrama de Classes: State no resgate](diagramas/lab05/classes_state_resgate.png)
 
 ---
 
@@ -248,9 +256,17 @@ Quem pede não sabe nada disso: a rota de distribuição só faz `executor.execu
 
 ### 3.6 Diagramas
 
-- **Estados:** [`diagramas/lab05/estados_operacao.puml`](diagramas/lab05/estados_operacao.puml). Mostra Pendente, Executada, Falhou, Cancelada e Estornada, com os eventos `executar`, `cancelar` e `estornar`, as condições (regras atendidas, operação não efetivada, comando permite estorno) e as ações (rollback, nova transação compensatória).
-- **Visão geral:** [`diagramas/lab05/visao_geral_operacoes.puml`](diagramas/lab05/visao_geral_operacoes.puml). Usa raias para Solicitante, API, Executor, Serviço financeiro, Administrador e Tarefas. Mostra as decisões (agendada, regras, estorno permitido), os fluxos alternativos (cancelamento, falha, estorno recusado) e o vínculo entre a operação original e o estorno, com `ref` para SD04, SD05, SD09 e SD10.
-- **Classes de projeto:** [`diagramas/lab05/classes_command_operacoes.puml`](diagramas/lab05/classes_command_operacoes.puml). Mostra os papéis do Command (Client, Invoker, Command, Receiver) sobre as classes existentes.
+**Diagrama de Estados da operação** (fonte: [`estados_operacao.puml`](diagramas/lab05/estados_operacao.puml)). Mostra Pendente, Executada, Falhou, Cancelada e Estornada, com os eventos `executar`, `cancelar` e `estornar`, as condições (regras atendidas, operação não efetivada, comando permite estorno) e as ações (rollback, nova transação compensatória).
+
+![Diagrama de Estados da operação](diagramas/lab05/estados_operacao.png)
+
+**Diagrama de Visão Geral das operações** (fonte: [`visao_geral_operacoes.puml`](diagramas/lab05/visao_geral_operacoes.puml)). Usa raias para Solicitante, API, Executor, Serviço financeiro, Administrador e Tarefas. Mostra as decisões (cancelamento antes da efetivação, regras, estorno permitido), os fluxos alternativos (cancelamento, falha, estorno recusado) e o vínculo entre a operação original e o estorno, com `ref` para SD04, SD05, SD09 e SD10.
+
+![Diagrama de Visão Geral das operações](diagramas/lab05/visao_geral_operacoes.png)
+
+**Diagrama de Classes de projeto** (fonte: [`classes_command_operacoes.puml`](diagramas/lab05/classes_command_operacoes.puml)). Mostra os papéis do Command (Client, Invoker, Command, Receiver) sobre as classes existentes.
+
+![Diagrama de Classes: Command nas operações](diagramas/lab05/classes_command_operacoes.png)
 
 ---
 
@@ -273,22 +289,22 @@ Aluno cancela → CicloResgate → AguardandoUtilizacao.cancelar()
 
 ## 5. Diagramas entregues
 
-Todos estão em `docs/diagramas/lab05/`, em PlantUML como os diagramas anteriores, e usam o estilo comum `_estilo.iuml`.
+Todos estão em `docs/diagramas/lab05/`: o fonte em PlantUML (`.puml`, como os diagramas anteriores, com o estilo comum `_estilo.iuml`) e a imagem em PNG.
 
-| Arquivo | Tipo (UML) | Funcionalidade |
+| Diagrama | Tipo (UML) | Funcionalidade |
 |---|---|---|
-| `estados_resgate.puml` | Diagrama de Estados (máquina de estados) | 2.3 |
-| `visao_geral_resgate.puml` | Diagrama de Visão Geral (atividades com raias e `ref` para os SDs) | 2.3 |
-| `classes_state_resgate.puml` | Diagrama de Classes de projeto | 2.3 |
-| `estados_operacao.puml` | Diagrama de Estados (máquina de estados) | 2.6 |
-| `visao_geral_operacoes.puml` | Diagrama de Visão Geral (atividades com raias e `ref` para os SDs) | 2.6 |
-| `classes_command_operacoes.puml` | Diagrama de Classes de projeto | 2.6 |
+| `estados_resgate` (`.puml` e `.png`) | Diagrama de Estados (máquina de estados) | 2.3 |
+| `visao_geral_resgate` (`.puml` e `.png`) | Diagrama de Visão Geral (atividades com raias e `ref` para os SDs) | 2.3 |
+| `classes_state_resgate` (`.puml` e `.png`) | Diagrama de Classes de projeto | 2.3 |
+| `estados_operacao` (`.puml` e `.png`) | Diagrama de Estados (máquina de estados) | 2.6 |
+| `visao_geral_operacoes` (`.puml` e `.png`) | Diagrama de Visão Geral (atividades com raias e `ref` para os SDs) | 2.6 |
+| `classes_command_operacoes` (`.puml` e `.png`) | Diagrama de Classes de projeto | 2.6 |
 
-Para gerar as imagens (Java e PlantUML):
+Para gerar as imagens de novo (Java e PlantUML):
 
 ```bash
 cd docs/diagramas/lab05
-java -jar plantuml.jar -charset UTF-8 -tpng -tsvg *.puml
+java -jar plantuml.jar -charset UTF-8 -tpng *.puml
 ```
 
 ---

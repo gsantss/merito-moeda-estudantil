@@ -4,6 +4,7 @@
 ' as demais são propostas para a implementação na próxima sprint.
 !include _estilo.iuml
 hide empty members
+set separator none
 
 title Projeto — State no ciclo de vida do resgate (funcionalidade 2.3) · LAB05S01
 
@@ -69,9 +70,9 @@ package "app/models.py" {
   }
 }
 
-package "app/services (existentes)" {
+package "app/services" {
   class "financeiro\n(_debitar, _creditar)" as Financeiro <<existente>>
-  class "ExecutorOperacoes\n(funcionalidade 2.6)" as Executor
+  class "ExecutorOperacoes\n(funcionalidade 2.6)" as Executor <<novo>>
 }
 
 class "tarefas.executar_periodicamente" as Tarefas <<existente>>

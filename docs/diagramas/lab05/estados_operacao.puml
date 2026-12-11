@@ -34,13 +34,10 @@ note right of Estornada
   A operação de estorno não pode ser estornada.
 end note
 
-note left of Cancelada
-  "Cancelar" vale só para operações ainda não
-  efetivadas (Pendente). Depois de Executada,
-  a única reversão é o estorno administrativo.
-end note
-
 legend right
+  "Cancelar" vale só para operações ainda não efetivadas (Pendente).
+  Depois de Executada, a única reversão é o estorno administrativo.
+
   Implementação proposta: padrão <b>Command</b> (GoF).
   OperacaoDistribuicao, OperacaoResgate, OperacaoCreditoSemestral
   e OperacaoEstorno implementam executar() e criar_estorno();

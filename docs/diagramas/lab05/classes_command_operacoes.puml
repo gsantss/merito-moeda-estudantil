@@ -3,6 +3,7 @@
 ' Classes marcadas «existente» já estão no código; as demais são propostas para a próxima sprint.
 !include _estilo.iuml
 hide empty members
+set separator none
 
 title Projeto — Command no histórico e reversão de operações (funcionalidade 2.6) · LAB05S01
 
@@ -53,7 +54,7 @@ package "app/services/operacoes.py (novo)" {
 package "app/models.py" {
   class RegistroOperacao <<nova tabela operacoes>> {
     id, tipo, situacao
-    solicitante_id, parametros (JSON)
+    solicitante_id, parametros : JSON
     transacao_id, operacao_original_id
     criada_em, executada_em
     motivo_cancelamento, motivo_falha

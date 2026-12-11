@@ -18,11 +18,11 @@
 | Caminho | Conteúdo |
 |---|---|
 | `docs/LAB05S01_PADROES_DE_PROJETO.md` | Documento da sprint: escolha das funcionalidades, problemas, responsabilidades, padrões, integração e plano de implementação |
-| `docs/diagramas/lab05/estados_resgate.puml` | Diagrama de Estados do resgate (2.3) |
-| `docs/diagramas/lab05/visao_geral_resgate.puml` | Diagrama de Visão Geral do resgate (2.3) |
-| `docs/diagramas/lab05/estados_operacao.puml` | Diagrama de Estados da operação de moedas (2.6) |
-| `docs/diagramas/lab05/visao_geral_operacoes.puml` | Diagrama de Visão Geral do histórico e do estorno (2.6) |
-| `docs/diagramas/lab05/classes_*.puml` | Diagramas de classes de projeto (State e Command) |
+| `docs/diagramas/lab05/estados_resgate.puml` e `.png` | Diagrama de Estados do resgate (2.3) |
+| `docs/diagramas/lab05/visao_geral_resgate.puml` e `.png` | Diagrama de Visão Geral do resgate (2.3) |
+| `docs/diagramas/lab05/estados_operacao.puml` e `.png` | Diagrama de Estados da operação de moedas (2.6) |
+| `docs/diagramas/lab05/visao_geral_operacoes.puml` e `.png` | Diagrama de Visão Geral do histórico e do estorno (2.6) |
+| `docs/diagramas/lab05/classes_*.puml` e `.png` | Diagramas de classes de projeto (State e Command) |
 
 ## Premissas e limitações declaradas
 

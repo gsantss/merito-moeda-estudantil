@@ -19,18 +19,15 @@ ou OperacaoCreditoSemestral);
 |Executor de operações (Command)|
 :registrar(comando, solicitante)
 → <b>[Pendente]</b> no histórico;
-if (Efetivação agendada?) then (sim)
+if (Efetivação agendada e o solicitante pediu
+o cancelamento antes da data
+(POST /api/operacoes/{id}/cancelar)?) then (sim)
+  :cancelar(): registra quem cancelou e o motivo
+  → <b>[Cancelada]</b>;
   |Solicitante (professor, aluno ou tarefa)|
-  if (Desiste antes da efetivação?) then (sim)
-    :Solicita o cancelamento
-    (POST /api/operacoes/{id}/cancelar);
-    |Executor de operações (Command)|
-    :cancelar(): registra quem cancelou e o motivo
-    → <b>[Cancelada]</b>;
-    stop
-  else (não)
-  endif
-else (não: imediata)
+  :Recebe a confirmação do cancelamento;
+  stop
+else (não: imediata ou mantida)
 endif
 
 |Executor de operações (Command)|
@@ -85,8 +82,8 @@ endif
 :Grava nova TransacaoMoedas tipo "estorno"
 vinculada à transação original;
 |Executor de operações (Command)|
-:Original → <b>[Estornada]</b>;
-estorno → <b>[Executada]</b>;
+:Operação original → <b>[Estornada]</b>
+operação de estorno → <b>[Executada]</b>;
 |Tarefas do servidor (tarefas.py)|
 :Envia notificações do estorno
 (<b>ref</b> SD10 — Enviar notificações por e-mail);
