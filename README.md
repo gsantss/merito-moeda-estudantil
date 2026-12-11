@@ -1,6 +1,16 @@
-# LAB04S02 — Sistema de Moeda Estudantil | Aplicação publicada na nuvem
+# Sistema de Moeda Estudantil (Mérito+) | Release 3 — LAB05S01
 
-**PUC Minas · Engenharia de Software · Projeto de Software · Release 2 · 2º semestre de 2026**
+**PUC Minas · Engenharia de Software · Laboratório de Desenvolvimento de Software · Release 3 · 2º semestre de 2026**
+
+## LAB05S01 — Funcionalidades avançadas e padrões de projeto (item 3.1)
+
+- **Funcionalidades escolhidas:**
+  - **2.3 Controle do ciclo de vida dos resgates**, com o padrão **State**;
+  - **2.6 Histórico e reversão de operações**, com o padrão **Command**.
+- **Problemas, responsabilidades, padrões GoF e GRASP e integração com a arquitetura:** [`docs/LAB05S01_PADROES_DE_PROJETO.md`](docs/LAB05S01_PADROES_DE_PROJETO.md) (versão em PDF: [`docs/LAB05S01_Padroes_de_Projeto.pdf`](docs/LAB05S01_Padroes_de_Projeto.pdf)).
+- **Diagramas de Estados** (`Resgate` e `Operacao`), **Diagramas de Visão Geral** e diagramas de classes de projeto: [`docs/diagramas/lab05/`](docs/diagramas/lab05/).
+
+As seções abaixo descrevem a aplicação publicada na Release 2 (LAB04), base desta release.
 
 ## Acesso na nuvem
 
@@ -217,6 +227,7 @@ O projeto é um **protótipo acadêmico**. A implantação pública usa planos g
 
 ## 12. Documentos e apresentação
 
+- Padrões de projeto e diagramas de estados e de visão geral (LAB05S01): `docs/LAB05S01_PADROES_DE_PROJETO.md` e `docs/diagramas/lab05/`.
 - Implantação (LAB04S02): `docs/IMPLANTACAO.md` e `docs/diagramas/implantacao.*`.
 - Diagramas de sequência e de visão geral de interação (LAB04S01): `docs/LAB04S01_DIAGRAMAS_INTERACAO.md`.
 - Relatório de entrega do LAB03S03: `docs/LAB03S03_Relatorio_Completo.pdf`.

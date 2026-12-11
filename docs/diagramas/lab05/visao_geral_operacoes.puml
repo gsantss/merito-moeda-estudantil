@@ -1,0 +1,98 @@
+@startuml visao_geral_operacoes
+' Diagrama de Visão Geral (UML, atividades com raias) — funcionalidade 2.6: histórico e reversão de operações · LAB05S01
+' Raias = participantes responsáveis. Os estados entre colchetes são os do diagrama estados_operacao.puml.
+!include _estilo.iuml
+
+title Visão Geral — Histórico e reversão de operações (funcionalidade 2.6) · LAB05S01
+
+|Solicitante (professor, aluno ou tarefa)|
+start
+:Pede uma operação: envio de moedas,
+resgate ou crédito semestral;
+
+|API (routers)|
+:Valida sessão, CSRF e perfil;
+:Monta o comando concreto
+(OperacaoDistribuicao, OperacaoResgate
+ou OperacaoCreditoSemestral);
+
+|Executor de operações (Command)|
+:registrar(comando, solicitante)
+→ <b>[Pendente]</b> no histórico;
+if (Efetivação agendada e o solicitante pediu
+o cancelamento antes da data
+(POST /api/operacoes/{id}/cancelar)?) then (sim)
+  :cancelar(): registra quem cancelou e o motivo
+  → <b>[Cancelada]</b>;
+  |Solicitante (professor, aluno ou tarefa)|
+  :Recebe a confirmação do cancelamento;
+  stop
+else (não: imediata ou mantida)
+endif
+
+|Executor de operações (Command)|
+:comando.executar(db);
+
+|Serviço financeiro (receptor)|
+:Valida as regras do comando
+(saldo, instituição, vantagem ativa);
+if (Regras atendidas?) then (não)
+  :Rollback das movimentações;
+  |Executor de operações (Command)|
+  :Registra o motivo → <b>[Falhou]</b>;
+  |Solicitante (professor, aluno ou tarefa)|
+  :Recebe o erro (409/403/422);
+  stop
+else (sim)
+endif
+|Serviço financeiro (receptor)|
+:Debita e credita carteiras e grava TransacaoMoedas
+(<b>ref</b> SD04 — Distribuir moedas · <b>ref</b> SD09 — Resgatar vantagem
+· <b>ref</b> SD05 — Creditar moedas semestrais);
+|Executor de operações (Command)|
+:Grava transacao_id e executada_em
+→ <b>[Executada]</b>;
+
+|Administrador|
+if (Precisa reverter a operação?) then (não)
+  |Solicitante (professor, aluno ou tarefa)|
+  :Consulta o histórico (GET /api/operacoes);
+  stop
+else (sim)
+endif
+|Administrador|
+:Solicita o estorno com motivo
+(POST /api/operacoes/{id}/estornar);
+
+|Executor de operações (Command)|
+if (comando.pode_estornar()?) then (não)
+  :Recusa com 409
+  (ex.: resgate já confirmado, estorno de estorno,
+  destino sem saldo para devolver);
+  |Administrador|
+  :Vê o motivo da recusa;
+  stop
+else (sim)
+endif
+|Executor de operações (Command)|
+:estorno = comando.criar_estorno(motivo)
+(movimento inverso, operacao_original_id);
+:registrar e executar o estorno;
+|Serviço financeiro (receptor)|
+:Grava nova TransacaoMoedas tipo "estorno"
+vinculada à transação original;
+|Executor de operações (Command)|
+:Operação original → <b>[Estornada]</b>
+operação de estorno → <b>[Executada]</b>;
+|Tarefas do servidor (tarefas.py)|
+:Envia notificações do estorno
+(<b>ref</b> SD10 — Enviar notificações por e-mail);
+stop
+
+legend right
+  Raias = responsabilidades. Quem pede (rota, tarefa ou administrador)
+  só cria o comando e o entrega ao executor: não sabe como ele é
+  executado, registrado ou revertido (padrão Command).
+  O histórico financeiro nunca é apagado: o estorno é uma nova operação.
+endlegend
+@enduml

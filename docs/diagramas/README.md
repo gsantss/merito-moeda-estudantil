@@ -4,6 +4,9 @@ Todas as versões dos modelos ficam no repositório, como pede o enunciado. Font
 
 | Diagrama | Arquivos | Versão |
 | --- | --- | --- |
+| **Estados (UML): resgate e operação** | `lab05/estados_resgate.puml` · `.png` · `lab05/estados_operacao.puml` · `.png` | **LAB05S01**: ciclo de vida do resgate (2.3, State) e da operação de moedas (2.6, Command) |
+| **Visão geral (UML): resgate e operações** | `lab05/visao_geral_resgate.puml` · `.png` · `lab05/visao_geral_operacoes.puml` · `.png` | **LAB05S01**: atividades com raias e `ref` para os diagramas de sequência |
+| **Classes de projeto (UML): State e Command** | `lab05/classes_state_resgate.puml` · `.png` · `lab05/classes_command_operacoes.puml` · `.png` | **LAB05S01**: padrões aplicados sobre as classes existentes |
 | **Implantação (UML)** | `implantacao.puml` · `.png` · `.svg` · `.pdf` | **LAB04S02**: Vercel (interface), Render (API e PostgreSQL), GitHub e SMTP |
 | **Arquitetura MVC na nuvem** | `arquitetura_lab04.dot` · `.png` · `.svg` · `.pdf` | **LAB04S02**: interface em `frontend/` e proxy `/api` |
 | **Sequência (10 diagramas, um por caso de uso)** | `sequencia/sd01…sd10_*.puml` · `.png` · `.svg` | **LAB04S01** |

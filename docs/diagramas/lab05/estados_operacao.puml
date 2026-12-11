@@ -1,0 +1,46 @@
+@startuml estados_operacao
+' Diagrama de Estados (UML) — ciclo de vida do objeto Operacao · LAB05S01 · Funcionalidade 2.6
+' Uma Operacao é o registro (comando) de um envio de moedas, de um resgate, de um crédito semestral
+' ou de um estorno. Notação das transições: evento [condição de guarda] / ação.
+!include _estilo.iuml
+hide empty description
+
+title Diagrama de Estados — Operação de moedas (funcionalidade 2.6) · LAB05S01
+
+[*] --> Pendente : registrar(comando, solicitante)\n/ gravar tipo, parâmetros, solicitante e data
+
+state "Pendente" as Pendente : entry / operação registrada no histórico,\nainda sem movimentar moedas
+state "Executada" as Executada : entry / gravar transacao_id e executada_em;\nenfileirar notificações
+state "Falhou" as Falhou : entry / gravar motivo da falha\n(ex.: saldo insuficiente)
+state "Cancelada" as Cancelada : entry / gravar quem cancelou e o motivo
+state "Estornada" as Estornada : entry / vincular a operação de estorno\n(operacao_original_id)
+
+Pendente --> Executada : executar()\n[regras do comando atendidas]\n/ debitar e creditar carteiras;\nregistrar TransacaoMoedas
+Pendente --> Falhou : executar()\n[regra violada: saldo insuficiente,\nvantagem inativa, aluno de outra instituição]\n/ rollback das movimentações
+Pendente --> Cancelada : cancelar(solicitante ou administrador)\n[operação ainda não efetivada]
+
+Executada --> Estornada : estornar(administrador, motivo)\n[comando permite estorno e\ndestino ainda tem saldo para devolver]\n/ criar e executar Operacao de estorno\n(movimento inverso, nova TransacaoMoedas)
+
+Executada --> Executada : estornar(...)\n[estorno não permitido]\n/ recusar (HTTP 409), sem mudar o estado
+
+Falhou --> [*]
+Cancelada --> [*]
+Estornada --> [*]
+
+note right of Estornada
+  O estorno não apaga a transação original:
+  é uma NOVA operação (tipo estorno), que nasce
+  Pendente, é executada e guarda o id da original.
+  A operação de estorno não pode ser estornada.
+end note
+
+legend right
+  "Cancelar" vale só para operações ainda não efetivadas (Pendente).
+  Depois de Executada, a única reversão é o estorno administrativo.
+
+  Implementação proposta: padrão <b>Command</b> (GoF).
+  OperacaoDistribuicao, OperacaoResgate, OperacaoCreditoSemestral
+  e OperacaoEstorno implementam executar() e criar_estorno();
+  o ExecutorOperacoes registra, executa, cancela e estorna.
+endlegend
+@enduml

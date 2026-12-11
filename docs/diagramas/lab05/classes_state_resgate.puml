@@ -1,0 +1,94 @@
+@startuml classes_state_resgate
+' Diagrama de Classes de projeto — padrão State aplicado ao Resgate · LAB05S01 · Funcionalidade 2.3
+' Classes marcadas «existente» já estão no código (app/models.py, app/routers/financeiro.py, app/tarefas.py);
+' as demais são propostas para a implementação na próxima sprint.
+!include _estilo.iuml
+hide empty members
+set separator none
+
+title Projeto — State no ciclo de vida do resgate (funcionalidade 2.3) · LAB05S01
+
+package "app/routers/financeiro.py" {
+  class "Rotas de resgate e cupom" as Rotas <<existente>> {
+    POST /api/resgates
+    POST /api/resgates/{id}/cancelar <<nova>>
+    POST /api/cupons/utilizar
+  }
+}
+
+package "app/services/resgates.py (novo)" {
+  class CicloResgate <<controlador>> {
+    + solicitar(db, aluno_id, vantagem_id) : Resgate
+    + confirmar(db, empresa_id, codigo) : Resgate
+    + cancelar(db, resgate_id, solicitante) : Resgate
+    + expirar_vencidos(db, agora) : int
+    - estado_de(resgate) : EstadoResgate
+  }
+
+  abstract class EstadoResgate <<State>> {
+    + {abstract} nome : str
+    + emitir_cupom(ctx, resgate)
+    + confirmar(ctx, resgate, empresa)
+    + cancelar(ctx, resgate, solicitante)
+    + expirar(ctx, resgate, agora)
+    # recusar(evento) : TransicaoInvalida
+  }
+  note right of EstadoResgate
+    Implementação padrão de cada evento:
+    recusar(). Cada estado concreto só
+    sobrescreve os eventos que aceita.
+  end note
+
+  class Solicitado {
+    + emitir_cupom()
+    + cancelar()
+  }
+  class AguardandoUtilizacao {
+    + confirmar()
+    + cancelar()
+    + expirar()
+  }
+  class Confirmado
+  class Cancelado
+  class Expirado
+
+  class TransicaoInvalida <<exceção>> {
+    estado_atual : str
+    evento : str
+  }
+}
+
+package "app/models.py" {
+  class Resgate <<existente>> {
+    id, aluno_id, vantagem_id
+    transacao_id, custo_aplicado, data_hora
+    situacao : str <<nova coluna>>
+  }
+  class Cupom <<existente>> {
+    codigo, emitido_em, utilizado_em
+    expira_em : datetime <<nova coluna>>
+  }
+}
+
+package "app/services" {
+  class "financeiro\n(_debitar, _creditar)" as Financeiro <<existente>>
+  class "ExecutorOperacoes\n(funcionalidade 2.6)" as Executor <<novo>>
+}
+
+class "tarefas.executar_periodicamente" as Tarefas <<existente>>
+
+Rotas --> CicloResgate : delega o evento
+Tarefas --> CicloResgate : expirar_vencidos()
+CicloResgate --> EstadoResgate : estado atual
+CicloResgate ..> Resgate : contexto
+EstadoResgate <|-- Solicitado
+EstadoResgate <|-- AguardandoUtilizacao
+EstadoResgate <|-- Confirmado
+EstadoResgate <|-- Cancelado
+EstadoResgate <|-- Expirado
+EstadoResgate ..> TransicaoInvalida : lança
+Resgate "1" -- "0..1" Cupom
+Solicitado ..> Cupom : cria (emitir_cupom)
+Cancelado ..> Executor : estorno compensatório
+Solicitado ..> Financeiro : debita custo
+@enduml
